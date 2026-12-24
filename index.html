@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101b1a">
+<title>Tiên Đạo — Tu tiên nghịch thiên</title>
+<style>
+:root{--bg:#0b1212;--panel:#142321;--panel2:#1b302c;--gold:#e4c17b;--muted:#a9b7ae;--line:#344640;--purple:#c9a4f5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#203b35 0,#0b1212 58%);color:#f4f0e5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:520px;margin:auto;min-height:100vh;padding:0 14px 92px}
+header{padding:22px 4px 14px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:Georgia,serif;color:var(--gold);font-size:25px;letter-spacing:3px;font-weight:bold}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:6px 9px;border-radius:20px}
+.hero{border:1px solid #6b5b3a;border-radius:20px;overflow:hidden;background:linear-gradient(145deg,#243d35,#111c1b);position:relative;padding:20px;margin-bottom:14px}
+.hero:after{content:"☯";position:absolute;right:12px;top:10px;font-size:104px;color:#e4c17b12}
+.eyebrow{font-size:11px;letter-spacing:2px;color:var(--gold);text-transform:uppercase}.name{font: bold 32px Georgia,serif;margin:7px 0 3px}.sub{color:var(--muted);font-size:13px}
+.realm{margin-top:18px;color:var(--gold);font:22px Georgia,serif}.barline{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:15px 0 7px}
+.bar{height:10px;background:#091110;border-radius:20px;overflow:hidden;border:1px solid #42554d}.fill{height:100%;width:0;background:linear-gradient(90deg,#8f6b38,#f4d58c);transition:width .25s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.stat,.card{background:linear-gradient(145deg,#192b28,#111d1b);border:1px solid var(--line);border-radius:15px;padding:13px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;margin-top:5px;color:var(--gold);font-size:18px}
+.section-title{font:20px Georgia,serif;color:var(--gold);margin:20px 3px 10px}.card p{color:var(--muted);font-size:13px;line-height:1.5;margin:7px 0 12px}
+.root{display:inline-block;color:var(--purple);border:1px solid #725a8c;border-radius:20px;padding:5px 9px;font-size:12px;margin-top:12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{border:0;border-radius:12px;padding:14px 10px;font-weight:700;font-size:14px;cursor:pointer;background:linear-gradient(135deg,#e8ca8c,#b98d4c);color:#1a1b16}.btn.secondary{background:#243a34;color:#f0dfb8;border:1px solid #52675c}.btn:disabled{opacity:.4;cursor:not-allowed}
+.notice{background:#101a18;border:1px solid var(--line);border-radius:12px;padding:12px;color:#c4d0c7;font-size:12px;line-height:1.5;margin-top:12px;min-height:44px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:#0d1716f2;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:4}
+nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:5px;cursor:pointer}nav b{display:block;font-size:19px;margin-bottom:3px;color:var(--gold)}
+.toast{color:#e8d4a8}
+footer{text-align:center;color:#718079;font-size:10px;padding:20px 0}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">TIÊN ĐẠO</div><div class="tag">BẢN THỬ NGHIỆM 1.0</div></header>
+<section class="hero">
+<div class="eyebrow">Hồ sơ tu sĩ</div><div class="name">Vô Trần</div><div class="sub">Nam tu sĩ · Người mới nhập đạo</div>
+<div class="root">✦ Đơn Linh Căn · Cực phẩm</div>
+<div class="realm" id="realm">Luyện Khí tầng 1</div>
+<div class="barline"><span>Tu vi</span><strong id="xptext">0 / 100</strong></div>
+<div class="bar"><div class="fill" id="xpbar"></div></div>
+</section>
+<div class="stats">
+<div class="stat"><small>❤️ Sinh lực</small><strong id="hp">100 / 100</strong></div>
+<div class="stat"><small>⚡ Linh khí</small><strong id="qi">0</strong></div>
+<div class="stat"><small>🎒 Linh thạch</small><strong id="stone">10</strong></div>
+</div>
+<div class="section-title">Con đường tu luyện</div>
+<section class="card">
+<strong>🧘 Vận chuyển công pháp</strong>
+<p>Thu nạp linh khí trời đất, chuyển hóa thành tu vi. Đơn Linh Căn giúp tăng hiệu suất tu luyện.</p>
+<div class="actions">
+<button class="btn" id="train">Tu luyện +15</button>
+<button class="btn secondary" id="break">Thử đột phá</button>
+</div>
+<div class="notice" id="notice">Đạo hữu vừa bước vào con đường tu tiên. Hãy bắt đầu vận chuyển công pháp.</div>
+</section>
+<div class="section-title">Đạo lộ của Vô Trần</div>
+<section class="card">
+<p>• Cảnh giới hiện tại: <b id="realm2">Luyện Khí tầng 1</b><br>• Linh căn: <b>Đơn Linh Căn (Cực phẩm)</b><br>• Mục tiêu: Tích lũy đủ 100 tu vi để đột phá tầng tiếp theo.</p>
+</section>
+<footer>TIÊN ĐẠO · Nhất niệm thành tiên, nhất niệm thành ma</footer>
+</div>
+<nav>
+<button><b>⌂</b>Đạo Tràng</button><button><b>♙</b>Nhân Vật</button><button><b>✧</b>Tu Luyện</button><button><b>⚔</b>Chiến Đấu</button>
+</nav>
+<script>
+const realms=["Luyện Khí","Trúc Cơ","Kim Đan","Nguyên Anh","Hóa Thần","Luyện Hư","Hợp Thể","Đại Thừa","Độ Kiếp","Chân Tiên"];
+let state={realm:0,stage:1,xp:0,hp:100,stone:10};
+try{const saved=JSON.parse(localStorage.getItem("tien-dao-save"));if(saved)state={...state,...saved}}catch(e){}
+const $=id=>document.getElementById(id);
+function title(){return realms[state.realm]+" tầng "+state.stage}
+function save(){localStorage.setItem("tien-dao-save",JSON.stringify(state));render()}
+function render(){$("realm").textContent=title();$("realm2").textContent=title();$("xptext").textContent=state.xp+" / 100";$("xpbar").style.width=state.xp+"%";$("hp").textContent=state.hp+" / 100";$("qi").textContent=state.xp;$("stone").textContent=state.stone;$("break").disabled=state.xp<100|| (state.realm===9&&state.stage===9)}
+$("train").onclick=()=>{if(state.xp>=100){$("notice").textContent="Tu vi đã viên mãn. Hãy thử đột phá!";return}state.xp=Math.min(100,state.xp+15);$("notice").textContent="Vô Trần vận chuyển công pháp, hấp thu linh khí. Tu vi tăng thêm 15 điểm.";save()};
+$("break").onclick=()=>{if(state.xp<100)return;if(state.stone<2){$("notice").textContent="Không đủ linh thạch để hỗ trợ đột phá.";return}state.stone-=2;state.xp=0;if(state.stage<9)state.stage++;else if(state.realm<9){state.realm++;state.stage=1}state.hp=Math.max(50,state.hp-5);$("notice").textContent="Đột phá thành công! Vô Trần tiến vào "+title()+". (Bản thử nghiệm: tỷ lệ thành công 100%)";save()};
+render();
+</script>
+</body>
+</html>
