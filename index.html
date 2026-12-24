@@ -54,11 +54,60 @@ function makeWolf(){
  wolfParts.legs=[];for(let x of [-.38,.38])for(let z of [-.16,.16]){let l=limb(wolf,fur,.48,.095);l.position.set(x,.68,z);wolfParts.legs.push(l)}
  wolfParts.tail=ball(wolf,fur,-.62,.96,-.02,.34,.09,.1);wolfParts.tail.rotation.z=-.4;
 }
+
+let fallback2d=false, fallbackFrame=0;
+function startFallback2D(){
+  const c=document.getElementById('world'),ctx=c.getContext('2d');
+  if(!ctx){document.getElementById('sceneStatus').textContent='Thiết bị không hỗ trợ hiển thị cảnh chiến đấu.';return}
+  fallback2d=true;
+  document.getElementById('sceneStatus').textContent='Chế độ tương thích: nhân vật và yêu thú đang chuyển động';
+  function draw(){
+    if(!fallback2d)return;
+    const w=c.clientWidth||520,h=c.clientHeight||390,dpr=Math.min(window.devicePixelRatio||1,2);
+    if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const t=performance.now()/1000, bob=Math.sin(t*2.3)*4;
+    const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#8ebbd0');g.addColorStop(.55,'#34546b');g.addColorStop(1,'#101e30');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#d7eafa';ctx.globalAlpha=.18;
+    for(let i=0;i<7;i++){ctx.beginPath();ctx.moveTo(i*w/6,h*.57);ctx.lineTo(i*w/6+35,h*.2+(i%3)*22);ctx.lineTo(i*w/6+90,h*.57);ctx.fill()}
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#263e50';ctx.beginPath();ctx.ellipse(w*.5,h*.86,w*.48,35,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#69dfff';ctx.globalAlpha=.65;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(w*.31,h*.86,54+Math.sin(t)*4,13,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+    // Vô Trần: áo trắng, tóc dài, kiếm xanh; các khớp tay/chân dao động theo thời gian.
+    const hx=w*.31, hy=h*.67+bob, swing=(pose==='attack'||pose==='skill')?Math.sin(t*17):Math.sin(t*1.5)*.12;
+    ctx.save();ctx.translate(hx,hy);
+    ctx.fillStyle='#151b27';ctx.beginPath();ctx.ellipse(0,-69,14,21,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f0c7a8';ctx.beginPath();ctx.arc(0,-77,11,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#111722';ctx.beginPath();ctx.arc(0,-83,12,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-10,-79,5,38);ctx.fillRect(5,-79,5,38);
+    ctx.fillStyle='#f0f3f7';ctx.beginPath();ctx.moveTo(-17,-61);ctx.lineTo(17,-61);ctx.lineTo(25,-7);ctx.lineTo(-24,-7);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#d5b879';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-17,-48);ctx.lineTo(17,-48);ctx.stroke();
+    ctx.strokeStyle='#e9edf4';ctx.lineWidth=8;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-12,-53);ctx.lineTo(-19+Math.sin(t*2)*2,-27);ctx.moveTo(12,-53);ctx.lineTo(18+swing*9,-30);ctx.stroke();
+    ctx.strokeStyle='#263e61';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-8,-9);ctx.lineTo(-11,22);ctx.moveTo(8,-9);ctx.lineTo(12,22);ctx.stroke();
+    ctx.strokeStyle='#a9eaff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(20+swing*9,-31);ctx.lineTo(34+swing*25,-91);ctx.stroke();
+    ctx.strokeStyle='#e2c47d';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(16+swing*9,-32);ctx.lineTo(23+swing*9,-29);ctx.stroke();
+    if(pose==='skill'){ctx.globalAlpha=.75;ctx.strokeStyle='#65dcff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(45,-62,30+Math.sin(t*12)*8,-.9,.9);ctx.stroke();ctx.globalAlpha=1}
+    ctx.restore();
+    // Sói xám: thân nhún, chân chạy và mắt đỏ.
+    const ex=w*.72,ey=h*.72+Math.abs(Math.sin(t*4))*3;
+    ctx.save();ctx.translate(ex,ey);
+    ctx.fillStyle='#687785';ctx.beginPath();ctx.ellipse(0,0,43,23,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(31,-16,18,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#303b49';ctx.beginPath();ctx.moveTo(20,-28);ctx.lineTo(17,-48);ctx.lineTo(33,-32);ctx.fill();ctx.beginPath();ctx.moveTo(39,-28);ctx.lineTo(48,-45);ctx.lineTo(50,-23);ctx.fill();
+    ctx.fillStyle='#ff344d';ctx.beginPath();ctx.arc(38,-17,3,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#526170';ctx.lineWidth=8;ctx.lineCap='round';
+    for(let i=0;i<4;i++){let x=-25+(i%2)*42,y=12;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.sin(t*8+i)*5,y+20);ctx.stroke()}
+    ctx.restore();
+    if(pose==='attack'||pose==='skill'){ctx.globalAlpha=.5;ctx.strokeStyle='#7be7ff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(w*.39,h*.47);ctx.quadraticCurveTo(w*.55,h*.25,w*.67,h*.57);ctx.stroke();ctx.globalAlpha=1}
+    fallbackFrame=requestAnimationFrame(draw);
+  }
+  draw();
+}
+
 function init3d(){
- const canvas=document.getElementById('world');if(!window.THREE){document.getElementById('sceneStatus').textContent='Không tải được thư viện 3D. Hãy kiểm tra kết nối mạng.';return}
+ const canvas=document.getElementById('world');if(!window.THREE){startFallback2D();return}
  scene=new THREE.Scene();scene.fog=new THREE.Fog(0x263e58,7,18);
  cam=new THREE.PerspectiveCamera(38,canvas.clientWidth/canvas.clientHeight,.1,100);cam.position.set(0,3.1,8.6);cam.lookAt(0,1.15,0);
- renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}catch(err){startFallback2D();return}renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  scene.add(new THREE.HemisphereLight(0xcce7ff,0x263044,2));let sun=new THREE.DirectionalLight(0xffe6c1,2.3);sun.position.set(-3,7,5);scene.add(sun);
  let floor=new THREE.Mesh(new THREE.CircleGeometry(5,48),mat(0x344b5d));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);
  let ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.025,8,80),mat(0x55caff,.3,.5));ring.rotation.x=Math.PI/2;ring.position.y=.02;scene.add(ring);
