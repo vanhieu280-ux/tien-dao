@@ -1,144 +1,138 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#091525"><title>Tiên Đạo 2.2 — 3D</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#091525">
+<title>Tiên Đạo 2.4 — Khởi chạy nhân vật</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#07111e;color:#f5e9ce;font-family:system-ui,-apple-system,Arial,sans-serif}#app{max-width:520px;margin:auto;min-height:100dvh;background:#0b192a;position:relative;padding-bottom:76px;overflow:hidden}.top{display:flex;gap:10px;align-items:center;padding:10px;background:#091321;border-bottom:1px solid #9b7845}.portrait{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#9fc7e4,#1c2e47);font-size:30px;border:2px solid #e3c27e}.stats{flex:1}.name{font-weight:800;color:#ffdfa0}.small{font-size:12px;color:#c4d1e0}.bar{height:8px;background:#1b2637;border-radius:20px;overflow:hidden;margin:4px 0}.fill{height:100%;background:linear-gradient(90deg,#b52d45,#ff6b77);width:100%}.blue{background:linear-gradient(90deg,#1676b4,#67dfff)}.scene{height:390px;position:relative;background:radial-gradient(ellipse at 50% 38%,#7ba6c6 0,#314f6b 36%,#14263d 68%,#091523 100%);overflow:hidden}.scene:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#ffffff12,transparent 45%,#07111eaa),repeating-linear-gradient(115deg,transparent 0 38px,#ffffff08 39px 40px)}#world{position:absolute;inset:0;width:100%;height:100%;display:block}.scenehud{position:absolute;top:8px;left:9px;right:9px;display:flex;justify-content:space-between;pointer-events:none}.tag{background:#071321c9;border:1px solid #d6b87988;border-radius:9px;padding:6px 9px;font-size:12px}.enemyHud{position:absolute;right:8%;top:13%;width:38%;text-align:center;text-shadow:0 2px 4px #000}.enemybar{height:8px;background:#28111a;border:1px solid #ffb0b0;border-radius:10px;overflow:hidden;margin-top:4px}.enemyfill{height:100%;width:100%;background:#e43c52;transition:width .2s}.heroHud{position:absolute;left:8%;top:13%;width:38%;text-align:center;text-shadow:0 2px 4px #000}.sceneBottom{position:absolute;bottom:8px;left:10px;right:10px;text-align:center;font-size:12px;color:#d9e7f3;text-shadow:0 2px 4px #000;pointer-events:none}.panel{margin:10px;padding:12px;border:1px solid #9b784566;border-radius:13px;background:#101f32}.panel h3{margin:0 0 8px;color:#f1ce88;font-size:16px}.muted{font-size:12px;color:#b7c8d9;line-height:1.5}.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}button{border:1px solid #c5a66d;border-radius:11px;padding:12px 8px;color:#fff2d6;background:linear-gradient(#3a5874,#142b43);font-weight:700;font-size:13px;min-height:46px}button:active{filter:brightness(1.3);transform:scale(.98)}.gold{background:linear-gradient(#80602e,#382817)}.page{display:none}.page.active{display:block}.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(5,1fr);background:#081321f5;border-top:1px solid #b4935c;padding:6px 3px calc(6px + env(safe-area-inset-bottom));z-index:5}.tabs button{border:0;background:transparent;box-shadow:none;padding:7px 1px;min-height:48px;font-size:11px;color:#c4d0df}.tabs button.active{color:#ffdc91;background:#c69c421a}.log{font-size:12px;line-height:1.6;max-height:100px;overflow:auto;color:#d5dfeb}.big{font-size:24px;color:#ffdda0}.toast{position:fixed;top:75px;left:50%;transform:translateX(-50%);background:#12243a;border:1px solid #e5c47d;border-radius:10px;padding:10px 15px;z-index:9;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}
+*{box-sizing:border-box}body{margin:0;background:#07111e;color:#f5e9ce;font-family:system-ui,-apple-system,Arial,sans-serif}
+#app{max-width:520px;margin:auto;min-height:100dvh;background:#0b192a;position:relative;padding-bottom:76px;overflow:hidden}
+.top{display:flex;gap:10px;align-items:center;padding:10px;background:#091321;border-bottom:1px solid #9b7845}
+.portrait{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#9fc7e4,#1c2e47);font-size:30px;border:2px solid #e3c27e}
+.stats{flex:1}.name{font-weight:800;color:#ffdfa0}.small{font-size:12px;color:#c4d1e0}
+.bar{height:8px;background:#1b2637;border-radius:20px;overflow:hidden;margin:4px 0}.fill{height:100%;background:linear-gradient(90deg,#b52d45,#ff6b77);width:100%}.blue{background:linear-gradient(90deg,#1676b4,#67dfff)}
+.scene{height:390px;position:relative;background:radial-gradient(ellipse at 50% 38%,#7ba6c6 0,#314f6b 36%,#14263d 68%,#091523 100%);overflow:hidden}
+#world,#fallbackWorld{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scenehud{position:absolute;top:8px;left:9px;right:9px;display:flex;justify-content:space-between;pointer-events:none;z-index:2}
+.tag{background:#071321c9;border:1px solid #d6b87988;border-radius:9px;padding:6px 9px;font-size:12px}
+.enemyHud{position:absolute;right:8%;top:13%;width:38%;text-align:center;text-shadow:0 2px 4px #000;z-index:2}
+.enemybar{height:8px;background:#28111a;border:1px solid #ffb0b0;border-radius:10px;overflow:hidden;margin-top:4px}.enemyfill{height:100%;width:100%;background:#e43c52;transition:width .2s}
+.heroHud{position:absolute;left:8%;top:13%;width:38%;text-align:center;text-shadow:0 2px 4px #000;z-index:2}
+.sceneBottom{position:absolute;bottom:8px;left:10px;right:10px;text-align:center;font-size:12px;color:#d9e7f3;text-shadow:0 2px 4px #000;pointer-events:none;z-index:2}
+.panel{margin:10px;padding:12px;border:1px solid #9b784566;border-radius:13px;background:#101f32}.panel h3{margin:0 0 8px;color:#f1ce88;font-size:16px}
+.muted{font-size:12px;color:#b7c8d9;line-height:1.5}.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
+button{border:1px solid #c5a66d;border-radius:11px;padding:12px 8px;color:#fff2d6;background:linear-gradient(#3a5874,#142b43);font-weight:700;font-size:13px;min-height:46px}
+button:active{filter:brightness(1.3);transform:scale(.98)}.gold{background:linear-gradient(#80602e,#382817)}
+.page{display:none}.page.active{display:block}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(5,1fr);background:#081321f5;border-top:1px solid #b4935c;padding:6px 3px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{border:0;background:transparent;box-shadow:none;padding:7px 1px;min-height:48px;font-size:11px;color:#c4d0df}.tabs button.active{color:#ffdc91;background:#c69c421a}
+.log{font-size:12px;line-height:1.6;max-height:100px;overflow:auto;color:#d5dfeb}.big{font-size:24px;color:#ffdda0}
+.toast{position:fixed;top:75px;left:50%;transform:translateX(-50%);background:#12243a;border:1px solid #e5c47d;border-radius:10px;padding:10px 15px;z-index:9;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body><div id="app">
 <header class="top"><div class="portrait">⚔️</div><div class="stats"><div class="name">Vô Trần</div><div class="small" id="realm">Luyện Khí Kỳ · Tầng 7</div><div class="bar"><div class="fill" id="hpbar"></div></div><div class="small" id="hptext">Sinh lực 100/100</div><div class="bar"><div class="fill blue" id="xpbar"></div></div><div class="small" id="xptext">Tu vi 0/100</div></div><div class="small">💎 <b id="stone">10</b><br>🧪 <b id="pills">2</b></div></header>
 <main>
-<section id="battle" class="page active"><div class="scene"><canvas id="world"></canvas><div class="scenehud"><span class="tag">☁️ Sơn Cốc · Tiên Cảnh</span><span class="tag">Lực chiến <b id="power">50</b></span></div><div class="heroHud"><b>VÔ TRẦN</b><div class="small">Kiếm tu · Áo trắng</div></div><div class="enemyHud"><b>SÓI XÁM</b><div class="enemybar"><div id="enemybar" class="enemyfill"></div></div><div class="small" id="enemyhp">60 / 60 HP</div></div><div class="sceneBottom" id="sceneStatus">Chạm kỹ năng để điều khiển nhân vật chiến đấu</div></div>
-<div class="panel"><h3>⚔️ Chiến đấu</h3><div class="muted" id="status">Nhân vật 3D đang ở trạng thái chờ. Đánh thường và Kiếm khí có hoạt ảnh riêng.</div><div class="row"><button onclick="attack()">⚔️ Đánh thường</button><button class="gold" onclick="skill()">🌌 Kiếm khí · 10 tu vi</button></div><div class="row"><button onclick="setPose('idle')">🧍 Đứng</button><button onclick="meditate()">☯ Tu luyện nhanh</button></div></div><div class="panel"><h3>📜 Nhật ký</h3><div class="log" id="log"></div></div></section>
-<section id="cultivate" class="page"><div class="panel"><h3>☯ Đạo tràng</h3><div class="muted">Nhân vật 3D sẽ chuyển sang tư thế ngồi thiền. Linh khí xoay quanh cơ thể.</div><div class="big" id="cultxp">0 / 100</div><div class="bar"><div class="fill blue" id="cultbar"></div></div><div class="row"><button class="gold" onclick="setPose('meditate')">🧘 Bắt đầu ngồi thiền</button><button onclick="meditate()">✨ Hấp thu linh khí +20</button></div><div class="row"><button onclick="breakthrough()">⚡ Đột phá cảnh giới</button><button onclick="setPose('idle')">Đứng dậy</button></div></div></section>
-<section id="character" class="page"><div class="panel"><h3>👤 Nhân vật · Vô Trần</h3><p>Sức mạnh: <b id="pow2">10</b></p><p>Phòng ngự: <b id="def2">5</b></p><p>Đạo tâm: <b>5</b></p><p class="muted">Mô hình nhân vật được dựng bằng các khớp 3D và chuyển động theo trạng thái.</p></div></section>
+<section id="battle" class="page active"><div class="scene"><canvas id="world"></canvas><div class="scenehud"><span class="tag">☁️ Sơn Cốc · Tiên Cảnh</span><span class="tag">Lực chiến <b id="power">50</b></span></div><div class="heroHud"><b>VÔ TRẦN</b><div class="small">Kiếm tu · Áo trắng</div></div><div class="enemyHud"><b>SÓI XÁM</b><div class="enemybar"><div id="enemybar" class="enemyfill"></div></div><div class="small" id="enemyhp">60 / 60 HP</div></div><div class="sceneBottom" id="sceneStatus">Đang dựng cảnh chiến đấu…</div></div>
+<div class="panel"><h3>⚔️ Chiến đấu</h3><div class="muted" id="status">Vô Trần đang chờ trong sơn cốc.</div><div class="row"><button onclick="attack()">⚔️ Đánh thường</button><button class="gold" onclick="skill()">🌌 Kiếm khí · 10 tu vi</button></div><div class="row"><button onclick="setPose('idle')">🧍 Đứng</button><button onclick="meditate()">☯ Tu luyện nhanh</button></div></div><div class="panel"><h3>📜 Nhật ký</h3><div class="log" id="log"></div></div></section>
+<section id="cultivate" class="page"><div class="panel"><h3>☯ Đạo tràng</h3><div class="muted">Vô Trần chuyển sang tư thế ngồi thiền, linh khí hội tụ.</div><div class="big" id="cultxp">0 / 100</div><div class="bar"><div class="fill blue" id="cultbar"></div></div><div class="row"><button class="gold" onclick="setPose('meditate')">🧘 Bắt đầu ngồi thiền</button><button onclick="meditate()">✨ Hấp thu linh khí +20</button></div><div class="row"><button onclick="breakthrough()">⚡ Đột phá cảnh giới</button><button onclick="setPose('idle')">Đứng dậy</button></div></div></section>
+<section id="character" class="page"><div class="panel"><h3>👤 Nhân vật · Vô Trần</h3><p>Sức mạnh: <b id="pow2">10</b></p><p>Phòng ngự: <b id="def2">5</b></p><p>Đạo tâm: <b>5</b></p><p class="muted">Mô hình chiến đấu được hiển thị trong khung cảnh phía trên.</p></div></section>
 <section id="realmPage" class="page"><div class="panel"><h3>📖 Cảnh giới</h3><div class="big" id="realm2"></div><p class="muted">Mỗi đại cảnh giới có 9 tầng.</p></div></section>
 <section id="bag" class="page"><div class="panel"><h3>🎒 Túi đồ</h3><p>Linh thạch: <b id="stone2">10</b></p><p>Tụ Khí Đan: <b id="pills2">2</b></p><button onclick="usePill()">Dùng Tụ Khí Đan (+30 tu vi)</button></div></section>
-</main>
-<nav class="tabs"><button class="active" onclick="tab('battle',this)">⚔️<br>Chiến đấu</button><button onclick="tab('cultivate',this)">☯<br>Tu luyện</button><button onclick="tab('character',this)">👤<br>Nhân vật</button><button onclick="tab('realmPage',this)">📖<br>Cảnh giới</button><button onclick="tab('bag',this)">🎒<br>Túi đồ</button></nav><div id="toast" class="toast"></div></div>
+</main><nav class="tabs"><button class="active" onclick="tab('battle',this)">⚔️<br>Chiến đấu</button><button onclick="tab('cultivate',this)">☯<br>Tu luyện</button><button onclick="tab('character',this)">👤<br>Nhân vật</button><button onclick="tab('realmPage',this)">📖<br>Cảnh giới</button><button onclick="tab('bag',this)">🎒<br>Túi đồ</button></nav><div id="toast" class="toast"></div></div>
 <script>
+'use strict';
 const KEY='tien-dao-save', realms=['Luyện Khí Kỳ','Trúc Cơ Kỳ','Kim Đan Kỳ','Nguyên Anh Kỳ','Hóa Thần Kỳ','Luyện Hư Kỳ','Hợp Thể Kỳ','Đại Thừa Kỳ','Độ Kiếp Kỳ','Chân Tiên'];
 let old={};try{old=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 let s={realm:+old.realm||0,stage:+old.stage||7,xp:+old.xp||0,hp:+old.hp||100,stone:Number(old.stone??10),pills:Number(old.pills??2),power:+old.power||10,defense:+old.defense||5};
-let eHp=60,eMax=60,pose='idle',busy=false,scene,cam,renderer,clock,hero,wolf,heroParts={},wolfParts={},particles=[];
-function mat(color,rough=.7,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
-const white=mat(0xe9edf4),blue=mat(0x253e61),gold=mat(0xc7a15c,.35,.6),skin=mat(0xe0b99c),hair=mat(0x151923),steel=mat(0xa8c8df,.25,.8),fur=mat(0x68717d),dark=mat(0x303845);
-function group(parent,x=0,y=0,z=0){let g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g}
-function ball(parent,m,x,y,z,sx,sy,sz){let o=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o}
-function limb(parent,m,len,r){let pivot=group(parent);let mesh=new THREE.Mesh(new THREE.CylinderGeometry(r*.72,r,len,10),m);mesh.position.y=-len/2;pivot.add(mesh);ball(pivot,m,0,-len,0,r,r,r);return pivot}
-function makeHero(){
- hero=group(scene,-1.05,0,0);
- // torso, robe and head
- ball(hero,blue,0,1.48,0,.38,.5,.25);
- let robe=new THREE.Mesh(new THREE.ConeGeometry(.53,1.15,12),white);robe.position.set(0,.82,0);hero.add(robe);
- ball(hero,skin,0,2.12,0,.22,.25,.21);ball(hero,hair,0,2.29,-.015,.24,.19,.23);
- // long hair behind shoulders
- ball(hero,hair,0,1.86,-.19,.2,.48,.12);
- // belt and chest trim
- let belt=new THREE.Mesh(new THREE.TorusGeometry(.29,.035,8,24),gold);belt.rotation.x=Math.PI/2;belt.position.y=1.35;hero.add(belt);
- heroParts.la=limb(hero,white,.55,.11);heroParts.la.position.set(-.37,1.8,0);
- heroParts.ra=limb(hero,white,.55,.11);heroParts.ra.position.set(.37,1.8,0);
- heroParts.ll=limb(hero,blue,.68,.14);heroParts.ll.position.set(-.18,.65,0);
- heroParts.rl=limb(hero,blue,.68,.14);heroParts.rl.position.set(.18,.65,0);
- heroParts.sword=group(hero,.55,1.45,.03);let blade=new THREE.Mesh(new THREE.BoxGeometry(.055,.9,.045),steel);blade.position.y=.52;heroParts.sword.add(blade);let guard=new THREE.Mesh(new THREE.BoxGeometry(.28,.06,.09),gold);guard.position.y=.08;heroParts.sword.add(guard);
+let eHp=60,eMax=60,pose='idle',busy=false,renderer=null,scene=null,camera=null,clock=null,hero=null,wolf=null,heroParts={},wolfParts={},fallbackFrame=0;
+function statusText(t){const el=document.getElementById('sceneStatus');if(el)el.textContent=t}
+function startFallback(){
+ const oldCanvas=document.getElementById('world');
+ const c=document.createElement('canvas');c.id='fallbackWorld';c.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
+ oldCanvas.replaceWith(c);
+ const ctx=c.getContext('2d');
+ if(!ctx){statusText('Không thể tạo vùng vẽ trên thiết bị này.');return}
+ statusText('Chế độ tương thích đang chạy · Vô Trần và Sói Xám đã xuất hiện');
+ function draw(){
+  const w=c.clientWidth||520,h=c.clientHeight||390,dpr=Math.min(devicePixelRatio||1,2);
+  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);const t=performance.now()/1000,bob=Math.sin(t*2.2)*4;
+  let g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#9bc9df');g.addColorStop(.56,'#385d78');g.addColorStop(1,'#101e30');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#d8eafa';ctx.globalAlpha=.22;for(let i=0;i<7;i++){ctx.beginPath();ctx.moveTo(i*w/6,h*.62);ctx.lineTo(i*w/6+42,h*.19+(i%3)*20);ctx.lineTo(i*w/6+95,h*.62);ctx.fill()}ctx.globalAlpha=1;
+  ctx.fillStyle='#263e50';ctx.beginPath();ctx.ellipse(w*.5,h*.88,w*.48,30,0,0,Math.PI*2);ctx.fill();
+  // Vô Trần: tóc đen dài, áo trắng, tay chân và kiếm đều chuyển động.
+  const hx=w*.31,hy=h*.69+bob,swing=(pose==='attack'||pose==='skill')?Math.sin(t*17):Math.sin(t*1.5)*.12;
+  ctx.save();ctx.translate(hx,hy);
+  ctx.fillStyle='#101722';ctx.beginPath();ctx.ellipse(0,-65,15,25,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f1c8aa';ctx.beginPath();ctx.arc(0,-78,11,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#101722';ctx.beginPath();ctx.arc(0,-84,12,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-11,-81,5,43);ctx.fillRect(6,-81,5,43);
+  ctx.fillStyle='#f3f5f8';ctx.beginPath();ctx.moveTo(-17,-62);ctx.lineTo(17,-62);ctx.lineTo(26,-7);ctx.lineTo(-25,-7);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#d9bd7c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-17,-48);ctx.lineTo(17,-48);ctx.stroke();
+  ctx.strokeStyle='#f1f4f7';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-12,-53);ctx.lineTo(-18+Math.sin(t*2)*3,-27);ctx.moveTo(12,-53);ctx.lineTo(18+swing*10,-30);ctx.stroke();
+  ctx.strokeStyle='#273f63';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-8,-9);ctx.lineTo(-12,22);ctx.moveTo(8,-9);ctx.lineTo(13,22);ctx.stroke();
+  ctx.strokeStyle='#a9eaff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(20+swing*10,-31);ctx.lineTo(35+swing*25,-94);ctx.stroke();
+  if(pose==='skill'){ctx.strokeStyle='#62ddff';ctx.lineWidth=5;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(43,-63,30+Math.sin(t*12)*8,-.9,.9);ctx.stroke();ctx.globalAlpha=1}
+  ctx.restore();
+  // Sói Xám
+  const ex=w*.72,ey=h*.73+Math.abs(Math.sin(t*4))*3;ctx.save();ctx.translate(ex,ey);
+  ctx.fillStyle='#788694';ctx.beginPath();ctx.ellipse(0,0,43,23,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(31,-16,18,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#354252';ctx.beginPath();ctx.moveTo(20,-28);ctx.lineTo(17,-49);ctx.lineTo(34,-32);ctx.fill();ctx.beginPath();ctx.moveTo(39,-28);ctx.lineTo(48,-46);ctx.lineTo(51,-23);ctx.fill();
+  ctx.fillStyle='#ff344d';ctx.beginPath();ctx.arc(38,-17,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#526170';ctx.lineWidth=8;ctx.lineCap='round';
+  for(let i=0;i<4;i++){let x=-25+(i%2)*42;ctx.beginPath();ctx.moveTo(x,12);ctx.lineTo(x+Math.sin(t*8+i)*5,31);ctx.stroke()}ctx.restore();
+  if(pose==='attack'||pose==='skill'){ctx.strokeStyle='#7be7ff';ctx.lineWidth=4;ctx.globalAlpha=.65;ctx.beginPath();ctx.moveTo(w*.39,h*.48);ctx.quadraticCurveTo(w*.55,h*.25,w*.68,h*.58);ctx.stroke();ctx.globalAlpha=1}
+  fallbackFrame=requestAnimationFrame(draw);
+ }draw();
 }
-function makeWolf(){
- wolf=group(scene,1.05,0,0);
- ball(wolf,fur,0,.82,0,.62,.34,.3);ball(wolf,fur,.42,1.05,0,.28,.29,.26);
- ball(wolf,dark,.54,.91,.18,.18,.08,.12);ball(wolf,mat(0xff263c,.3),.56,1.12,.21,.045,.045,.035);
- // ears
- for(let x of [-.1,.35]){let ear=new THREE.Mesh(new THREE.ConeGeometry(.11,.3,8),fur);ear.position.set(x,1.37,0);wolf.add(ear)}
- wolfParts.legs=[];for(let x of [-.38,.38])for(let z of [-.16,.16]){let l=limb(wolf,fur,.48,.095);l.position.set(x,.68,z);wolfParts.legs.push(l)}
- wolfParts.tail=ball(wolf,fur,-.62,.96,-.02,.34,.09,.1);wolfParts.tail.rotation.z=-.4;
-}
-
-let fallback2d=false, fallbackFrame=0;
-function startFallback2D(){
-  const c=document.getElementById('world'),ctx=c.getContext('2d');
-  if(!ctx){document.getElementById('sceneStatus').textContent='Thiết bị không hỗ trợ hiển thị cảnh chiến đấu.';return}
-  fallback2d=true;
-  document.getElementById('sceneStatus').textContent='Chế độ tương thích: nhân vật và yêu thú đang chuyển động';
-  function draw(){
-    if(!fallback2d)return;
-    const w=c.clientWidth||520,h=c.clientHeight||390,dpr=Math.min(window.devicePixelRatio||1,2);
-    if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    const t=performance.now()/1000, bob=Math.sin(t*2.3)*4;
-    const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#8ebbd0');g.addColorStop(.55,'#34546b');g.addColorStop(1,'#101e30');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    ctx.fillStyle='#d7eafa';ctx.globalAlpha=.18;
-    for(let i=0;i<7;i++){ctx.beginPath();ctx.moveTo(i*w/6,h*.57);ctx.lineTo(i*w/6+35,h*.2+(i%3)*22);ctx.lineTo(i*w/6+90,h*.57);ctx.fill()}
-    ctx.globalAlpha=1;
-    ctx.fillStyle='#263e50';ctx.beginPath();ctx.ellipse(w*.5,h*.86,w*.48,35,0,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#69dfff';ctx.globalAlpha=.65;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(w*.31,h*.86,54+Math.sin(t)*4,13,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
-    // Vô Trần: áo trắng, tóc dài, kiếm xanh; các khớp tay/chân dao động theo thời gian.
-    const hx=w*.31, hy=h*.67+bob, swing=(pose==='attack'||pose==='skill')?Math.sin(t*17):Math.sin(t*1.5)*.12;
-    ctx.save();ctx.translate(hx,hy);
-    ctx.fillStyle='#151b27';ctx.beginPath();ctx.ellipse(0,-69,14,21,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#f0c7a8';ctx.beginPath();ctx.arc(0,-77,11,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#111722';ctx.beginPath();ctx.arc(0,-83,12,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-10,-79,5,38);ctx.fillRect(5,-79,5,38);
-    ctx.fillStyle='#f0f3f7';ctx.beginPath();ctx.moveTo(-17,-61);ctx.lineTo(17,-61);ctx.lineTo(25,-7);ctx.lineTo(-24,-7);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='#d5b879';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-17,-48);ctx.lineTo(17,-48);ctx.stroke();
-    ctx.strokeStyle='#e9edf4';ctx.lineWidth=8;ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(-12,-53);ctx.lineTo(-19+Math.sin(t*2)*2,-27);ctx.moveTo(12,-53);ctx.lineTo(18+swing*9,-30);ctx.stroke();
-    ctx.strokeStyle='#263e61';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-8,-9);ctx.lineTo(-11,22);ctx.moveTo(8,-9);ctx.lineTo(12,22);ctx.stroke();
-    ctx.strokeStyle='#a9eaff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(20+swing*9,-31);ctx.lineTo(34+swing*25,-91);ctx.stroke();
-    ctx.strokeStyle='#e2c47d';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(16+swing*9,-32);ctx.lineTo(23+swing*9,-29);ctx.stroke();
-    if(pose==='skill'){ctx.globalAlpha=.75;ctx.strokeStyle='#65dcff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(45,-62,30+Math.sin(t*12)*8,-.9,.9);ctx.stroke();ctx.globalAlpha=1}
-    ctx.restore();
-    // Sói xám: thân nhún, chân chạy và mắt đỏ.
-    const ex=w*.72,ey=h*.72+Math.abs(Math.sin(t*4))*3;
-    ctx.save();ctx.translate(ex,ey);
-    ctx.fillStyle='#687785';ctx.beginPath();ctx.ellipse(0,0,43,23,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(31,-16,18,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#303b49';ctx.beginPath();ctx.moveTo(20,-28);ctx.lineTo(17,-48);ctx.lineTo(33,-32);ctx.fill();ctx.beginPath();ctx.moveTo(39,-28);ctx.lineTo(48,-45);ctx.lineTo(50,-23);ctx.fill();
-    ctx.fillStyle='#ff344d';ctx.beginPath();ctx.arc(38,-17,3,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#526170';ctx.lineWidth=8;ctx.lineCap='round';
-    for(let i=0;i<4;i++){let x=-25+(i%2)*42,y=12;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.sin(t*8+i)*5,y+20);ctx.stroke()}
-    ctx.restore();
-    if(pose==='attack'||pose==='skill'){ctx.globalAlpha=.5;ctx.strokeStyle='#7be7ff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(w*.39,h*.47);ctx.quadraticCurveTo(w*.55,h*.25,w*.67,h*.57);ctx.stroke();ctx.globalAlpha=1}
-    fallbackFrame=requestAnimationFrame(draw);
-  }
-  draw();
-}
-
 function init3d(){
- const canvas=document.getElementById('world');if(!window.THREE){startFallback2D();return}
- scene=new THREE.Scene();scene.fog=new THREE.Fog(0x263e58,7,18);
- cam=new THREE.PerspectiveCamera(38,canvas.clientWidth/canvas.clientHeight,.1,100);cam.position.set(0,3.1,8.6);cam.lookAt(0,1.15,0);
- try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}catch(err){startFallback2D();return}renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- scene.add(new THREE.HemisphereLight(0xcce7ff,0x263044,2));let sun=new THREE.DirectionalLight(0xffe6c1,2.3);sun.position.set(-3,7,5);scene.add(sun);
- let floor=new THREE.Mesh(new THREE.CircleGeometry(5,48),mat(0x344b5d));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);
- let ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.025,8,80),mat(0x55caff,.3,.5));ring.rotation.x=Math.PI/2;ring.position.y=.02;scene.add(ring);
- // distant fantasy mountain silhouettes
- for(let i=0;i<8;i++){let h=2+Math.random()*2.5;let m=new THREE.Mesh(new THREE.ConeGeometry(.8+Math.random()*.5,h,5),mat(i%2?0x405b70:0x536e83));m.position.set((i-3.5)*1.25,h/2-0.2,-3.8-Math.random()*1.5);scene.add(m)}
- makeHero();makeWolf();clock=new THREE.Clock();animate();
+ if(!window.THREE){startFallback();return}
+ try{
+  const T=window.THREE,c=document.getElementById('world');
+  scene=new T.Scene();scene.fog=new T.Fog(0x263e58,7,18);
+  camera=new T.PerspectiveCamera(38,c.clientWidth/c.clientHeight,.1,100);camera.position.set(0,3.1,8.6);camera.lookAt(0,1.15,0);
+  renderer=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(c.clientWidth,c.clientHeight,false);
+  const mat=(color,rough=.7,metal=0)=>new T.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+  const white=mat(0xe9edf4),blue=mat(0x253e61),gold=mat(0xc7a15c,.35,.6),skin=mat(0xe0b99c),hair=mat(0x151923),steel=mat(0xa8c8df,.25,.8),fur=mat(0x68717d),dark=mat(0x303845);
+  scene.add(new T.HemisphereLight(0xcce7ff,0x263044,2));let sun=new T.DirectionalLight(0xffe6c1,2.3);sun.position.set(-3,7,5);scene.add(sun);
+  let floor=new T.Mesh(new T.CircleGeometry(5,48),mat(0x344b5d));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);
+  let ring=new T.Mesh(new T.TorusGeometry(2.2,.025,8,80),mat(0x55caff,.3,.5));ring.rotation.x=Math.PI/2;ring.position.y=.02;scene.add(ring);
+  for(let i=0;i<8;i++){let h=2+Math.random()*2.5,m=new T.Mesh(new T.ConeGeometry(.8+Math.random()*.5,h,5),mat(i%2?0x405b70:0x536e83));m.position.set((i-3.5)*1.25,h/2-.2,-3.8-Math.random()*1.5);scene.add(m)}
+  const group=(p,x=0,y=0,z=0)=>{let g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
+  const ball=(p,m,x,y,z,sx,sy,sz)=>{let o=new T.Mesh(new T.SphereGeometry(1,16,12),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o};
+  const limb=(p,m,len,r)=>{let g=group(p),o=new T.Mesh(new T.CylinderGeometry(r*.72,r,len,10),m);o.position.y=-len/2;g.add(o);ball(g,m,0,-len,0,r,r,r);return g};
+  hero=group(scene,-1.05,0,0);ball(hero,blue,0,1.48,0,.38,.5,.25);let robe=new T.Mesh(new T.ConeGeometry(.53,1.15,12),white);robe.position.set(0,.82,0);hero.add(robe);
+  ball(hero,skin,0,2.12,0,.22,.25,.21);ball(hero,hair,0,2.29,-.015,.24,.19,.23);ball(hero,hair,0,1.86,-.19,.2,.48,.12);
+  let belt=new T.Mesh(new T.TorusGeometry(.29,.035,8,24),gold);belt.rotation.x=Math.PI/2;belt.position.y=1.35;hero.add(belt);
+  heroParts.la=limb(hero,white,.55,.11);heroParts.la.position.set(-.37,1.8,0);heroParts.ra=limb(hero,white,.55,.11);heroParts.ra.position.set(.37,1.8,0);
+  heroParts.ll=limb(hero,blue,.68,.14);heroParts.ll.position.set(-.18,.65,0);heroParts.rl=limb(hero,blue,.68,.14);heroParts.rl.position.set(.18,.65,0);
+  heroParts.sword=group(hero,.55,1.45,.03);let blade=new T.Mesh(new T.BoxGeometry(.055,.9,.045),steel);blade.position.y=.52;heroParts.sword.add(blade);
+  let guard=new T.Mesh(new T.BoxGeometry(.28,.06,.09),gold);guard.position.y=.08;heroParts.sword.add(guard);
+  wolf=group(scene,1.05,0,0);ball(wolf,fur,0,.82,0,.62,.34,.3);ball(wolf,fur,.42,1.05,0,.28,.29,.26);ball(wolf,dark,.54,.91,.18,.18,.08,.12);ball(wolf,mat(0xff263c,.3),.56,1.12,.21,.045,.045,.035);
+  for(let x of [-.1,.35]){let ear=new T.Mesh(new T.ConeGeometry(.11,.3,8),fur);ear.position.set(x,1.37,0);wolf.add(ear)}
+  wolfParts.legs=[];for(let x of [-.38,.38])for(let z of [-.16,.16]){let l=limb(wolf,fur,.48,.095);l.position.set(x,.68,z);wolfParts.legs.push(l)}
+  wolfParts.tail=ball(wolf,fur,-.62,.96,-.02,.34,.09,.1);clock=new T.Clock();statusText('Cảnh 3D đã khởi chạy · Vô Trần và Sói Xám đã xuất hiện');animate(ring);
+ }catch(err){renderer=null;startFallback()}
 }
-function animate(){
- requestAnimationFrame(animate);if(!renderer)return;let t=clock.getElapsedTime();
+function animate(ring){requestAnimationFrame(()=>animate(ring));if(!renderer)return;let t=clock.getElapsedTime();
  hero.position.y=pose==='meditate'?.18+Math.sin(t*2)*.035:Math.sin(t*2.2)*.025;
- if(pose==='meditate'){hero.rotation.x=.12;heroParts.la.rotation.z=-.9;heroParts.ra.rotation.z=.9;heroParts.la.rotation.x=-.2;heroParts.ra.rotation.x=-.2;heroParts.ll.rotation.x=-1.15;heroParts.rl.rotation.x=-1.15;heroParts.sword.visible=false}
- else if(pose==='attack'||pose==='skill'){let a=Math.sin(t*18);hero.rotation.y=pose==='skill'?a*.2:a*.15;heroParts.ra.rotation.z=-1.1-a*.8;heroParts.ra.rotation.x=-.3;heroParts.la.rotation.z=.65;heroParts.sword.visible=true;heroParts.sword.rotation.z=-.8-a*1.5;heroParts.ll.rotation.x=.15;heroParts.rl.rotation.x=-.15}
- else{hero.rotation.x=0;hero.rotation.y=Math.sin(t)*.035;heroParts.la.rotation.z=.08+Math.sin(t*1.5)*.04;heroParts.ra.rotation.z=-.08+Math.sin(t*1.5+1)*.04;heroParts.la.rotation.x=0;heroParts.ra.rotation.x=0;heroParts.ll.rotation.x=0;heroParts.rl.rotation.x=0;heroParts.sword.visible=true;heroParts.sword.rotation.z=-.2}
- wolf.position.y=Math.abs(Math.sin(t*4))*.04;if(pose==='attack'||pose==='skill')wolf.rotation.y=Math.sin(t*16)*.12;else wolf.rotation.y=Math.sin(t*1.7)*.04;
- wolfParts.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*5+i*Math.PI)*.18);
- wolfParts.tail.rotation.z=-.4+Math.sin(t*3)*.22;
- ring.rotation.z=t*.2;
- renderer.render(scene,cam);
-}
-function setPose(p){pose=p;if(p==='meditate'){document.getElementById('status').textContent='Vô Trần ngồi thiền, linh khí hội tụ.';document.getElementById('sceneStatus').textContent='Đang vận công · Linh khí lưu chuyển'}else if(p==='idle'){document.getElementById('status').textContent='Vô Trần trở về tư thế đứng chờ.';document.getElementById('sceneStatus').textContent='Trạng thái chờ · Gió nhẹ lay áo'} }
+ if(pose==='meditate'){heroParts.la.rotation.z=-.9;heroParts.ra.rotation.z=.9;heroParts.ll.rotation.x=-1.15;heroParts.rl.rotation.x=-1.15;heroParts.sword.visible=false}
+ else if(pose==='attack'||pose==='skill'){let a=Math.sin(t*18);heroParts.ra.rotation.z=-1.1-a*.8;heroParts.la.rotation.z=.65;heroParts.sword.visible=true;heroParts.sword.rotation.z=-.8-a*1.5}
+ else{hero.rotation.x=0;hero.rotation.y=Math.sin(t)*.035;heroParts.la.rotation.z=.08+Math.sin(t*1.5)*.04;heroParts.ra.rotation.z=-.08+Math.sin(t*1.5+1)*.04;heroParts.ll.rotation.x=0;heroParts.rl.rotation.x=0;heroParts.sword.visible=true;heroParts.sword.rotation.z=-.2}
+ wolf.position.y=Math.abs(Math.sin(t*4))*.04;wolfParts.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*5+i*Math.PI)*.18);wolfParts.tail.rotation.z=-.4+Math.sin(t*3)*.22;ring.rotation.z=t*.2;renderer.render(scene,camera)}
+function setPose(p){pose=p;if(p==='meditate'){document.getElementById('status').textContent='Vô Trần ngồi thiền, linh khí hội tụ.';statusText('Đang vận công · Linh khí lưu chuyển')}else if(p==='idle'){document.getElementById('status').textContent='Vô Trần trở về tư thế đứng chờ.';statusText('Trạng thái chờ · Gió nhẹ lay áo')}}
 function log(t){let el=document.getElementById('log');el.innerHTML='<div>✦ '+t+'</div>'+el.innerHTML}
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1400)}
 function save(){localStorage.setItem(KEY,JSON.stringify(s));render()}
 function render(){let r=realms[Math.min(s.realm,9)]+' · Tầng '+s.stage;document.getElementById('realm').textContent=r;document.getElementById('realm2').textContent=r;document.getElementById('hpbar').style.width=s.hp+'%';document.getElementById('hptext').textContent='Sinh lực '+s.hp+'/100';document.getElementById('xpbar').style.width=s.xp+'%';document.getElementById('xptext').textContent='Tu vi '+s.xp+'/100';document.getElementById('cultxp').textContent=s.xp+' / 100';document.getElementById('cultbar').style.width=s.xp+'%';['stone','stone2'].forEach(id=>document.getElementById(id).textContent=s.stone);['pills','pills2'].forEach(id=>document.getElementById(id).textContent=s.pills);document.getElementById('power').textContent=s.power*4+s.defense*2;document.getElementById('pow2').textContent=s.power;document.getElementById('def2').textContent=s.defense;document.getElementById('enemybar').style.width=(eHp/eMax*100)+'%';document.getElementById('enemyhp').textContent=eHp+' / '+eMax+' HP'}
 function enemyTurn(){if(eHp<=0)return;let d=Math.max(3,8-Math.floor(s.defense/3));s.hp=Math.max(0,s.hp-d);log('Sói Xám phản kích, gây '+d+' sát thương.');save()}
-function attack(){if(busy)return;busy=true;setPose('attack');document.getElementById('sceneStatus').textContent='Vô Trần vung kiếm!';let d=12+s.power*2;eHp=Math.max(0,eHp-d);render();log('Vung kiếm gây '+d+' sát thương.');setTimeout(()=>{setPose('idle');if(eHp<=0){s.stone+=3;s.xp=Math.min(100,s.xp+10);log('Đánh bại Sói Xám: +3 linh thạch, +10 tu vi.');document.getElementById('status').textContent='Chiến thắng!'}else enemyTurn();busy=false;save()},900)}
-function skill(){if(busy||s.xp<10){toast('Cần 10 tu vi');return}busy=true;s.xp-=10;setPose('skill');document.getElementById('sceneStatus').textContent='KIẾM KHÍ — xuất chiêu!';let d=28+s.power*3;eHp=Math.max(0,eHp-d);render();log('Kiếm khí gây '+d+' sát thương!');setTimeout(()=>{setPose('idle');if(eHp<=0){s.stone+=3;s.xp=Math.min(100,s.xp+10);log('Đánh bại Sói Xám: +3 linh thạch, +10 tu vi.')}else enemyTurn();busy=false;save()},1100)}
+function attack(){if(busy)return;busy=true;setPose('attack');statusText('Vô Trần vung kiếm!');let d=12+s.power*2;eHp=Math.max(0,eHp-d);render();log('Vung kiếm gây '+d+' sát thương.');setTimeout(()=>{setPose('idle');if(eHp<=0){s.stone+=3;s.xp=Math.min(100,s.xp+10);log('Đánh bại Sói Xám: +3 linh thạch, +10 tu vi.')}else enemyTurn();busy=false;save()},900)}
+function skill(){if(busy||s.xp<10){toast('Cần 10 tu vi');return}busy=true;s.xp-=10;setPose('skill');statusText('KIẾM KHÍ — xuất chiêu!');let d=28+s.power*3;eHp=Math.max(0,eHp-d);render();log('Kiếm khí gây '+d+' sát thương!');setTimeout(()=>{setPose('idle');if(eHp<=0){s.stone+=3;s.xp=Math.min(100,s.xp+10);log('Đánh bại Sói Xám: +3 linh thạch, +10 tu vi.')}else enemyTurn();busy=false;save()},1100)}
 function meditate(){s.xp=Math.min(100,s.xp+20);s.hp=Math.min(100,s.hp+5);setPose('meditate');log('Tu luyện +20 tu vi, hồi 5 sinh lực.');save();toast('+20 tu vi')}
 function breakthrough(){if(s.xp<100||s.stone<2){toast('Cần 100 tu vi và 2 linh thạch');return}s.xp-=100;s.stone-=2;s.stage++;if(s.stage>9){s.stage=1;s.realm=Math.min(9,s.realm+1)}s.power+=2;s.defense++;s.hp=100;save();toast('Đột phá thành công!')}
 function usePill(){if(!s.pills){toast('Hết đan dược');return}s.pills--;s.xp=Math.min(100,s.xp+30);save();toast('Đã dùng Tụ Khí Đan')}
 function tab(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(id==='cultivate')setPose('meditate');else if(id==='battle')setPose('idle')}
 render();log('Vô Trần tiến vào Sơn Cốc.');init3d();
-window.addEventListener('resize',()=>{if(renderer){let c=document.getElementById('world');cam.aspect=c.clientWidth/c.clientHeight;cam.updateProjectionMatrix();renderer.setSize(c.clientWidth,c.clientHeight,false)}});
+window.addEventListener('resize',()=>{if(renderer&&camera){let c=document.getElementById('world');camera.aspect=c.clientWidth/c.clientHeight;camera.updateProjectionMatrix();renderer.setSize(c.clientWidth,c.clientHeight,false)}});
 </script></body></html>
